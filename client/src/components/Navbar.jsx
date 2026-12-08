@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 import {
   Menu,
   LogOut,
-  UserCircle2,
   ChevronDown,
   Settings as SettingsIcon,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext.jsx';
+import Logo from './Logo.jsx';
 import NotificationsDropdown from './NotificationsDropdown.jsx';
 
-export default function Navbar({ onMenuToggle }) {
+export default function Navbar({ onMenuToggle, sidebarOpen }) {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -33,22 +33,19 @@ export default function Navbar({ onMenuToggle }) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/10 bg-surface-base/80 px-4 backdrop-blur-xl md:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/10 bg-[#100c19]/90 px-4 backdrop-blur-xl md:px-6">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onMenuToggle}
           aria-label="Open menu"
+          aria-expanded={sidebarOpen}
           className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white md:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <div className="hidden text-sm text-slate-500 md:block">
-          Welcome back,{' '}
-          <span className="font-medium text-slate-200">
-            {user?.name?.split(' ')[0] || 'there'}
-          </span>
-        </div>
+        <div className="md:hidden"><Logo variant="light" to="/dashboard" /></div>
+        <span className="hidden text-sm font-medium text-slate-300 md:block">StockFlow workspace</span>
       </div>
 
       <div className="flex items-center gap-2">
@@ -57,10 +54,12 @@ export default function Navbar({ onMenuToggle }) {
         <div className="relative" ref={menuRef}>
           <button
             type="button"
+            aria-label="Account menu"
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
             className="flex items-center gap-2 rounded-xl p-1.5 pr-2 hover:bg-white/5"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-500 text-xs font-semibold text-white shadow-glow-sm">
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-brand-400/25 bg-brand-500/15 text-xs font-medium text-brand-200">
               {initials}
             </span>
             <span className="hidden text-left text-sm sm:block">
@@ -71,7 +70,7 @@ export default function Navbar({ onMenuToggle }) {
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-white/10 bg-surface-elevated shadow-card">
+            <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-white/10 bg-surface-card shadow-card">
               <div className="border-b border-white/10 px-3 py-2.5">
                 <p className="truncate text-sm font-medium text-white">{user?.name}</p>
                 <p className="truncate text-xs text-slate-500">{user?.email}</p>

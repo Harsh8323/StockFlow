@@ -171,7 +171,7 @@ export default function Customers() {
     <div>
       <PageHeader
         title="Customers"
-        subtitle="Track your customer database. Order history wires up in Phase 4."
+        subtitle="Manage customer records, order activity and total spend."
         actions={
           <>
             <button
@@ -199,8 +199,8 @@ export default function Customers() {
         }
       />
 
-      <div className="card mb-4">
-        <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="card filter-bar mb-4">
+        <div className="filter-fields grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
           <SearchBar
             value={search}
             onChange={setSearch}
@@ -306,8 +306,8 @@ export default function Customers() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-950/40 dark:text-slate-400">
+              <table className="table-base">
+                <thead>
                   <tr>
                     <th className="px-5 py-3 text-left">
                       <SortHeader field="name">Customer</SortHeader>

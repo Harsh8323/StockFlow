@@ -1,7 +1,7 @@
 const STYLES = {
   pending:    'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
   processing: 'bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-200',
-  shipped:    'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200',
+  shipped:    'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200',
   delivered:  'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
   cancelled:  'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200',
 };

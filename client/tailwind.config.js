@@ -5,6 +5,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        slate: {
+          50: '#faf9fc', 100: '#f1eef7', 200: '#e3deed',
+          300: '#c9c2d6', 400: '#a39aB4', 500: '#82788f',
+          600: '#61576f', 700: '#393044', 800: '#251f31',
+          900: '#161221', 950: '#0b0813',
+        },
         brand: {
           50:  '#fff7ed',
           100: '#ffedd5',
@@ -19,11 +25,11 @@ export default {
           950: '#431407',
         },
         surface: {
-          DEFAULT: '#020617',
-          base: '#020617',
-          card: '#0f172a',
-          elevated: '#1e293b',
-          border: '#334155',
+          DEFAULT: '#0b0813',
+          base: '#0b0813',
+          card: '#14101e',
+          elevated: '#1c1628',
+          border: '#352b43',
         },
       },
       fontFamily: {

@@ -9,7 +9,7 @@ export default function EmptyState({
   return (
     <div className="card">
       <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-        <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+        <span className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-slate-100 text-slate-500 dark:bg-violet-500/10 dark:text-violet-300">
           <Icon className="h-6 w-6" />
         </span>
         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>

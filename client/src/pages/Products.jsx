@@ -224,12 +224,12 @@ export default function Products() {
         }
       />
 
-      <div className="card mb-4">
-        <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="card filter-bar mb-4">
+        <div className="filter-fields grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search name, SKU, category, supplier..."
+            placeholder="Search products or SKUs..."
             className="lg:col-span-4"
           />
 
@@ -357,22 +357,22 @@ export default function Products() {
         ) : (
           <>
             <div className="table-shell">
-              <table className="table-base">
+              <table className="table-base compact-list">
                 <thead>
                   <tr>
                     <th>
                       <SortHeader field="productName">Product</SortHeader>
                     </th>
-                    <th>
+                    <th className="hidden sm:table-cell">
                       <SortHeader field="category">Category</SortHeader>
                     </th>
-                    <th className="text-right">
+                    <th className="hidden text-right sm:table-cell">
                       <SortHeader field="price" className="ml-auto">Price</SortHeader>
                     </th>
                     <th className="text-right">
                       <SortHeader field="stockQuantity" className="ml-auto">Stock</SortHeader>
                     </th>
-                    <th>Status</th>
+                    <th className="hidden sm:table-cell">Status</th>
                     <th className="text-right">Actions</th>
                   </tr>
                 </thead>
@@ -401,17 +401,21 @@ export default function Products() {
                               SKU: <span className="font-mono">{p.sku}</span>
                               {p.supplierName ? ` · ${p.supplierName}` : ''}
                             </p>
+                            <p className="mt-1 text-xs text-slate-300 sm:hidden">
+                              {formatCurrency(p.price)} / {p.category}
+                            </p>
+                            <div className="mt-1 sm:hidden"><StatusPill value={p.status} /></div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3 text-slate-700 dark:text-slate-300">
+                      <td className="hidden sm:table-cell">
                         {p.category}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="hidden text-right tabular-nums sm:table-cell">
                         {formatCurrency(p.price)}
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums">
-                        <div className="inline-flex items-center justify-end gap-2">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1 sm:gap-2">
                           <span className="font-medium text-slate-800 dark:text-slate-200">
                             {formatNumber(p.stockQuantity)}
                           </span>
@@ -426,7 +430,7 @@ export default function Products() {
                           )}
                         </div>
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="hidden sm:table-cell">
                         <StatusPill value={p.status} />
                       </td>
                       <td className="px-5 py-3">

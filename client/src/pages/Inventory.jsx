@@ -84,21 +84,17 @@ const StatCard = ({ icon: Icon, label, value, tone = 'slate', sub }) => {
     emerald: 'text-emerald-700 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-900/40',
   };
   return (
-    <div className="card h-full">
-      <div className="flex h-full items-stretch gap-3 px-3 py-4">
-        <span className={`flex w-auto aspect-square shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>
-          <Icon className="h-6 w-6" />
+    <div className="px-4 py-4 sm:px-5">
+      <p className="flex items-center gap-2 text-sm text-slate-300">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 ${tones[tone]}`}>
+          <Icon size={16} aria-hidden="true" />
         </span>
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {label}
-          </p>
-          <p className="mt-0.5 truncate text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-            {value}
-          </p>
-          {sub && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{sub}</p>}
-        </div>
-      </div>
+        {label}
+      </p>
+      <p className="mt-2 break-words text-xl font-normal tabular-nums tracking-tight text-white sm:text-2xl">
+        {value}
+      </p>
+      {sub && <p className="mt-1 text-xs text-slate-400">{sub}</p>}
     </div>
   );
 };
@@ -237,7 +233,7 @@ export default function Inventory() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="kpi-strip grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={Boxes}
           label="Active products"
@@ -302,7 +298,7 @@ export default function Inventory() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+              <table className="table-base">
                 <thead>
                   <tr className="text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     <th className="py-2 pr-4">Product</th>
@@ -361,7 +357,7 @@ export default function Inventory() {
                             <button
                               type="button"
                               onClick={() => setAdjustOpen(true)}
-                              className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-slate-800"
                             >
                               <PlusCircle className="h-3 w-3" /> Adjust
                             </button>
@@ -397,7 +393,7 @@ export default function Inventory() {
             <button
               type="button"
               onClick={() => setShowFilters((s) => !s)}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Filter className="h-3.5 w-3.5" /> Filters
             </button>
@@ -405,7 +401,7 @@ export default function Inventory() {
               type="button"
               onClick={loadLogs}
               disabled={logsLoading}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${logsLoading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -421,7 +417,7 @@ export default function Inventory() {
           />
 
           {showFilters && (
-            <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50 md:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.025] md:grid-cols-3 lg:grid-cols-5">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">Reason</label>
                 <Select value={reason} onChange={(e) => setReason(e.target.value)}>
@@ -494,7 +490,7 @@ export default function Inventory() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+              <table className="table-base">
                 <thead>
                   <tr className="text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     <th className="py-2 pr-4">When</th>

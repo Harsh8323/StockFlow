@@ -155,8 +155,8 @@ export default function OrderDetails() {
 
       <PageHeader
         title={
-          <span className="flex items-center gap-3">
-            <span className="font-mono text-lg">{order.invoiceNumber}</span>
+          <span className="flex flex-wrap items-center gap-3">
+            <span className="text-[.8em]">{order.invoiceNumber}</span>
             <OrderStatusPill status={order.orderStatus} />
             <PaymentStatusPill status={order.paymentStatus} />
           </span>

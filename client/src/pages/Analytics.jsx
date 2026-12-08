@@ -1,3 +1,4 @@
+import { STATUS_COLORS, CATEGORY_PALETTE, chartTooltipStyle } from '../utils/chartTheme.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -50,21 +51,9 @@ const RANGES = [
   { value: 180, label: '6 months' },
 ];
 
-const STATUS_COLORS = {
-  pending:    '#f59e0b',
-  processing: '#0ea5e9',
-  shipped:    '#6366f1',
-  delivered:  '#10b981',
-  cancelled:  '#94a3b8',
-  unpaid:     '#ef4444',
-  partial:    '#f59e0b',
-  paid:       '#10b981',
-};
 
-const CATEGORY_PALETTE = [
-  '#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899',
-  '#06b6d4', '#84cc16', '#ef4444', '#6366f1', '#14b8a6',
-];
+
+
 
 const formatShortDate = (iso) => {
   try {
@@ -82,7 +71,7 @@ const KPI = ({ icon: Icon, tone, label, value, trend, sub }) => {
     amber:   'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200',
   };
   return (
-    <div className="card">
+    <div className="min-w-0">
       <div className="card-body">
         <div className="flex items-center justify-between">
           <span className={`grid h-10 w-10 place-items-center rounded-lg ${tones[tone]}`}>
@@ -101,7 +90,7 @@ const KPI = ({ icon: Icon, tone, label, value, trend, sub }) => {
             </span>
           )}
         </div>
-        <p className="mt-4 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+        <p className="mt-4 break-words text-2xl font-normal tabular-nums text-slate-900 dark:text-slate-100">
           {value}
         </p>
         <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
@@ -212,6 +201,7 @@ export default function Analytics() {
     () => (sales?.series || []).reduce((s, p) => s + p.orders, 0),
     [sales]
   );
+  const hasSales = (sales?.series || []).some(({ revenue, orders }) => revenue || orders);
   const avgOrderValue = periodOrders > 0 ? periodRevenue / periodOrders : 0;
 
   const totalCategoryRevenue = useMemo(
@@ -223,17 +213,18 @@ export default function Analytics() {
     <div>
       <PageHeader
         title="Analytics"
-        subtitle="Deep-dive into revenue, orders, customers, and product performance."
+        subtitle="Compare revenue, order volume and product performance."
         actions={
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] p-1 text-xs">
             {RANGES.map((r) => (
               <button
                 key={r.value}
                 type="button"
+                aria-pressed={range === r.value}
                 onClick={() => setRange(r.value)}
                 className={`rounded-md px-2.5 py-1 font-medium transition ${
                   range === r.value
-                    ? 'bg-brand-600 text-white shadow-sm'
+                    ? 'bg-brand-500/15 text-brand-200'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
@@ -245,7 +236,7 @@ export default function Analytics() {
       />
 
       {/* Period summary */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpi-strip grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <KPI
           icon={IndianRupee}
           tone="emerald"
@@ -282,20 +273,20 @@ export default function Analytics() {
           title="Revenue & order volume over time"
           icon={TrendingUp}
           loading={loading.sales}
-          height={340}
+          height={hasSales ? 320 : 170}
           footer={
-            sales?.series?.length
+            hasSales
               ? `${formatCurrency(periodRevenue)} from ${formatNumber(periodOrders)} orders · avg ${formatCurrency(avgOrderValue)} / order`
               : undefined
           }
         >
-          {sales?.series?.length ? (
+          {hasSales ? (
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={sales.series} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="rev-area" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%"   stopColor="#10b981" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="0%"   stopColor="#F59E45" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#F59E45" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-slate-200 dark:text-slate-800" />
@@ -322,11 +313,8 @@ export default function Analytics() {
                   allowDecimals={false}
                 />
                 <Tooltip
-                  contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid rgba(148,163,184,0.3)',
-                    fontSize: 12,
-                  }}
+                  contentStyle={chartTooltipStyle}
+                  labelStyle={{ color: '#e3deed' }}
                   labelFormatter={(d) => formatShortDate(d)}
                   formatter={(value, key) =>
                     key === 'revenue'
@@ -343,7 +331,7 @@ export default function Analytics() {
                   type="monotone"
                   dataKey="revenue"
                   name="revenue"
-                  stroke="#10b981"
+                  stroke="#F59E45"
                   strokeWidth={2}
                   fill="url(#rev-area)"
                 />
@@ -351,7 +339,7 @@ export default function Analytics() {
                   yAxisId="right"
                   dataKey="orders"
                   name="orders"
-                  fill="#0ea5e9"
+                  fill="#a78bfa"
                   fillOpacity={0.5}
                   radius={[3, 3, 0, 0]}
                   barSize={range > 60 ? 4 : 10}
@@ -378,7 +366,9 @@ export default function Analytics() {
                   nameKey="status"
                   innerRadius={55}
                   outerRadius={85}
-                  paddingAngle={2}
+                  paddingAngle={3}
+                  stroke="none"
+                  isAnimationActive={false}
                   label={(entry) => entry.count}
                 >
                   {orderStatus.map((e) => (
@@ -388,9 +378,7 @@ export default function Analytics() {
                 <Tooltip
                   formatter={(value, name) => [`${value} orders`, name]}
                   contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid rgba(148,163,184,0.3)',
-                    fontSize: 12,
+                    ...chartTooltipStyle,
                     textTransform: 'capitalize',
                   }}
                 />
@@ -417,7 +405,9 @@ export default function Analytics() {
                   nameKey="status"
                   innerRadius={55}
                   outerRadius={85}
-                  paddingAngle={2}
+                  paddingAngle={3}
+                  stroke="none"
+                  isAnimationActive={false}
                   label={(entry) => entry.count}
                 >
                   {paymentStatus.map((e) => (
@@ -430,9 +420,7 @@ export default function Analytics() {
                     name,
                   ]}
                   contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid rgba(148,163,184,0.3)',
-                    fontSize: 12,
+                    ...chartTooltipStyle,
                     textTransform: 'capitalize',
                   }}
                 />
@@ -476,11 +464,8 @@ export default function Analytics() {
                     `${formatCurrency(value)} · ${formatNumber(props.payload?.units || 0)} units`,
                     props.payload?.category,
                   ]}
-                  contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid rgba(148,163,184,0.3)',
-                    fontSize: 12,
-                  }}
+                  contentStyle={chartTooltipStyle}
+                  labelStyle={{ color: '#e3deed' }}
                 />
                 <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
                   {categories.slice(0, 8).map((_, i) => (
@@ -524,7 +509,7 @@ export default function Analytics() {
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
+                <table className="table-base">
                   <thead>
                     <tr className="text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       <th className="py-2 pr-3">#</th>
@@ -612,7 +597,7 @@ export default function Analytics() {
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
+                <table className="table-base">
                   <thead>
                     <tr className="text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       <th className="py-2 pr-3">#</th>

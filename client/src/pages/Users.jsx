@@ -203,8 +203,8 @@ export default function Users() {
         }
       />
 
-      <div className="card mb-4">
-        <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="card filter-bar mb-4">
+        <div className="filter-fields grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
           <SearchBar
             value={search}
             onChange={setSearch}
@@ -340,7 +340,7 @@ export default function Users() {
                       <tr key={u._id}>
                         <td>
                           <div className="flex items-center gap-3">
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand-400/25 bg-brand-500/15 text-xs font-medium text-brand-200">
                               {initials(u.name)}
                             </span>
                             <span className="font-medium text-white">

@@ -28,9 +28,7 @@ const NAV_ITEMS = [
 const linkClass = ({ isActive }) =>
   [
     'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-    isActive
-      ? 'bg-gradient-to-r from-[#4514C1] via-[#E8522D] to-[#F59E45] text-white shadow-lg shadow-amber-600/20'
-      : 'text-slate-400 hover:bg-white/5 hover:text-white',
+    isActive ? '' : 'text-slate-300 hover:bg-white/5 hover:text-white',
   ].join(' ');
 
 export default function Sidebar({ open, onClose }) {
@@ -53,12 +51,12 @@ export default function Sidebar({ open, onClose }) {
 
       <aside
         className={[
-          'fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-col border-r border-white/10 bg-surface-elevated p-4 transition-transform duration-200',
-          open ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex h-dvh w-[14rem] flex-col border-r border-white/10 workspace-sidebar p-4 transition-transform duration-200',
+          open ? 'translate-x-0' : 'invisible -translate-x-full md:visible md:translate-x-0',
         ].join(' ')}
       >
         <div className="mb-6 flex shrink-0 items-center justify-between">
-          <Logo variant="light" />
+          <Logo variant="light" to="/dashboard" />
           <button
             type="button"
             aria-label="Close menu"
@@ -69,7 +67,8 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-4">
+        <p className="mb-3 px-3 text-xs uppercase tracking-widest text-slate-400">Workspace</p>
+        <nav aria-label="Workspace" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-4">
           {items.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -83,13 +82,6 @@ export default function Sidebar({ open, onClose }) {
             </NavLink>
           ))}
         </nav>
-
-        <div className="mt-auto shrink-0 rounded-xl border border-white/10 bg-surface-card p-3 text-xs text-slate-500">
-          <p className="font-medium text-slate-200">StockFlow v1.0</p>
-          <p className="mt-0.5 text-[11px]">
-            Signed in as <span className="font-medium text-amber-500">{user?.name || '—'}</span>
-          </p>
-        </div>
       </aside>
     </>
   );

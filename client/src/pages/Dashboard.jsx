@@ -1,3 +1,4 @@
+import { STATUS_COLORS, chartTooltipStyle } from '../utils/chartTheme.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -7,10 +8,12 @@ import {
   IndianRupee,
   TrendingUp,
   TrendingDown,
+  ChartNoAxesCombined,
   AlertTriangle,
   ArrowRight,
   Clock,
   PackageX,
+  Plus,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -20,13 +23,8 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
 } from 'recharts';
 
-import PageHeader from '../components/PageHeader.jsx';
 import OrderStatusPill from '../components/OrderStatusPill.jsx';
 import PaymentStatusPill from '../components/PaymentStatusPill.jsx';
 import Loader from '../components/Loader.jsx';
@@ -41,16 +39,7 @@ import { listRecentOrders } from '../services/orderService.js';
 import { listProducts } from '../services/productService.js';
 import { formatCurrency, formatNumber, resolveImageUrl } from '../utils/format.js';
 
-const STATUS_COLORS = {
-  pending:    '#f59e0b',
-  processing: '#0ea5e9',
-  shipped:    '#6366f1',
-  delivered:  '#10b981',
-  cancelled:  '#94a3b8',
-  unpaid:     '#ef4444',
-  partial:    '#f59e0b',
-  paid:       '#10b981',
-};
+
 
 const formatShortDate = (iso) => {
   try {
@@ -70,18 +59,18 @@ const KPI = ({ icon: Icon, tone, label, value, sub, trend }) => {
     indigo:  'text-indigo-600 dark:text-indigo-400',
   };
   return (
-    <div className="card h-full">
-      <div className="card-body flex h-full flex-col px-6 py-5">
+    <div className="h-full">
+      <div className="card-body flex h-full flex-col px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-2">
-          <Icon className={`h-4 w-4 ${iconColors[tone]}`} />
+          <span className={`grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 ${iconColors[tone]}`}><Icon size={15} /></span>
           <h3 className="text-sm font-medium text-slate-600 dark:text-slate-400">{label}</h3>
         </div>
-        <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+        <p className="mt-3 break-words text-2xl font-normal tabular-nums tracking-tight sm:text-3xl text-slate-900 dark:text-slate-100">
           {value}
         </p>
         {(typeof trend === 'number' || sub) && (
           <div className="mt-2 flex items-center gap-2">
-            {typeof trend === 'number' && Number.isFinite(trend) && (
+            {typeof trend === 'number' && Number.isFinite(trend) && trend !== 0 && (
               <span
                 className={`inline-flex items-center gap-1 text-sm font-medium ${
                   trend >= 0
@@ -173,17 +162,25 @@ export default function Dashboard() {
   useEffect(() => { loadAll(); }, [loadAll]);
 
   const totalSalesRevenue = sales?.series?.reduce((sum, p) => sum + p.revenue, 0) || 0;
+  const orderStatuses = (breakdown?.orderStatus || []).filter(({ count }) => count > 0);
+  const orderCount = orderStatuses.reduce((total, entry) => total + entry.count, 0);
   const totalSalesOrders  = sales?.series?.reduce((sum, p) => sum + p.orders, 0) || 0;
 
   return (
     <div>
-      <PageHeader
-        title={`Hi ${user?.name?.split(' ')[0] || 'there'}`}
-        subtitle="Live snapshot of your business — revenue, orders, customers, and inventory health."
-      />
+      <header className="dashboard-intro mb-5">
+        <div>
+          <h1 className="text-4xl font-normal tracking-tight text-white sm:text-5xl">
+            Dashboard
+          </h1>
+          <p className="mt-2 max-w-sm text-sm text-slate-200 sm:text-base">
+            Welcome back, {user?.name?.split(' ')[0] || 'there'}.
+          </p>
+        </div>
+        <Link to="/orders/new" className="btn-primary"><Plus size={16} /> New order</Link>
+      </header>
 
-      {/* KPI strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpi-strip grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <KPI
           icon={IndianRupee}
           tone="emerald"
@@ -221,6 +218,7 @@ export default function Dashboard() {
         <div className="lg:col-span-2">
           <ChartCard
             title="Sales over time"
+            height={sales?.series?.some(({ revenue, orders }) => revenue || orders) ? 260 : 184}
             loading={loading.sales}
             action={
               <div className="flex items-center gap-1.5 text-xs">
@@ -228,10 +226,11 @@ export default function Dashboard() {
                   <button
                     key={d}
                     type="button"
+                    aria-pressed={salesRange === d}
                     onClick={() => setSalesRange(d)}
                     className={`rounded-md px-2 py-1 font-medium transition ${
                       salesRange === d
-                        ? 'bg-brand-600 text-white'
+                        ? 'bg-brand-500/15 text-brand-200'
                         : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -241,13 +240,13 @@ export default function Dashboard() {
               </div>
             }
           >
-            {sales?.series?.length ? (
+            {sales?.series?.some(({ revenue, orders }) => revenue || orders) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={sales.series} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%"   stopColor="#10b981" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="0%"   stopColor="#F59E45" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#F59E45" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-slate-200 dark:text-slate-800" />
@@ -265,11 +264,8 @@ export default function Dashboard() {
                     width={48}
                   />
                   <Tooltip
-                    contentStyle={{
-                      borderRadius: 8,
-                      border: '1px solid rgba(148,163,184,0.3)',
-                      fontSize: 12,
-                    }}
+                    contentStyle={chartTooltipStyle}
+                    labelStyle={{ color: '#e3deed' }}
                     labelFormatter={(d) => formatShortDate(d)}
                     formatter={(value, key) =>
                       key === 'revenue'
@@ -277,12 +273,15 @@ export default function Dashboard() {
                         : [formatNumber(value), 'Orders']
                     }
                   />
-                  <Area type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2} fill="url(#rev)" />
+                  <Area type="monotone" dataKey="revenue" stroke="#F59E45" strokeWidth={2} fill="url(#rev)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="flex h-full items-center justify-center text-sm text-slate-400">
-                No sales recorded in this range yet.
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                <span className="grid size-10 place-items-center rounded-xl bg-violet-500/10 text-violet-300">
+                  <ChartNoAxesCombined size={20} aria-hidden="true" />
+                </span>
+                <p className="text-sm text-slate-300">No sales recorded for this period.</p>
               </div>
             )}
           </ChartCard>
@@ -294,40 +293,31 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <ChartCard title="Order status mix" loading={loading.breakdown}>
-          {breakdown?.orderStatus?.length ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={breakdown.orderStatus}
-                  dataKey="count"
-                  nameKey="status"
-                  innerRadius={50}
-                  outerRadius={80}
-                  paddingAngle={2}
-                >
-                  {breakdown.orderStatus.map((entry) => (
-                    <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#94a3b8'} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value, name) => [`${value} orders`, name]}
-                  contentStyle={{
-                    borderRadius: 8,
-                    border: '1px solid rgba(148,163,184,0.3)',
-                    fontSize: 12,
-                    textTransform: 'capitalize',
-                  }}
-                />
-                <Legend
-                  formatter={(v) => <span className="text-xs capitalize">{v}</span>}
-                  iconSize={10}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+        <ChartCard title="Order status mix" loading={loading.breakdown} height={205}>
+          {orderCount ? (
+            <div className="py-2">
+              <p className="text-3xl tracking-tight text-white">{formatNumber(orderCount)}</p>
+              <p className="text-xs text-slate-400">Total orders</p>
+              <div className="my-4 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                {orderStatuses.map(({ status, count }) => (
+                  <span key={status} style={{ flexGrow: count, background: STATUS_COLORS[status] || '#a39ab4' }} />
+                ))}
+              </div>
+              <ul className="space-y-2">
+                {orderStatuses.map(({ status, count }) => (
+                  <li key={status} className="flex justify-between gap-2 text-sm">
+                    <span className="flex items-center gap-2 capitalize text-slate-300">
+                      <span className="size-2 rounded-full" style={{ background: STATUS_COLORS[status] || '#a39ab4' }} />
+                      {status}
+                    </span>
+                    <span className="tabular-nums text-white">{formatNumber(count)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-slate-400">
-              No order data yet.
+              No orders recorded yet.
             </div>
           )}
         </ChartCard>
@@ -357,7 +347,7 @@ export default function Dashboard() {
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
+                <table className="table-base">
                   <thead>
                     <tr className="text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       <th className="py-2 pr-4">Invoice</th>

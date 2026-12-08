@@ -195,7 +195,7 @@ export default function OrderCreate() {
                           {formatCurrency(lineTotal)}
                         </div>
 
-                        <div className="flex items-center gap-1 rounded-lg ring-1 ring-slate-200 dark:ring-slate-700">
+                        <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03]">
                           <button
                             type="button"
                             className="rounded-l-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -209,7 +209,7 @@ export default function OrderCreate() {
                             type="number"
                             min={1}
                             max={stock}
-                            className="w-12 border-0 bg-transparent px-1 py-1 text-center text-sm tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            className="w-12 border-0 bg-transparent px-1 py-1 text-center text-sm tabular-nums focus-visible:outline focus-visible:outline-brand-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             value={it.quantity}
                             onChange={(e) => onQtyInput(idx, e.target.value)}
                             disabled={submitting}
@@ -263,7 +263,7 @@ export default function OrderCreate() {
 
         {/* Summary sidebar */}
         <div className="lg:col-span-1">
-          <div className="card lg:sticky lg:top-20">
+          <div className="card order-summary lg:sticky lg:top-20">
             <div className="card-header">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Summary</h2>
               <ShoppingCart className="h-4 w-4 text-slate-400" />

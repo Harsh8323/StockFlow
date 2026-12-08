@@ -10,7 +10,7 @@ export default function ProductPicker({
   addedIds = new Set(),
   disableOutOfStock = true,
   addedLabel = 'Added',
-  placeholder = 'Search products by name, SKU, category...',
+  placeholder = 'Search products or SKUs...',
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');

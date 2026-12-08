@@ -1,102 +1,28 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  FaBox,
-  FaCartShopping,
-  FaUsers,
-  FaChartLine,
-  FaClockRotateLeft,
-  FaUserShield,
-  FaStore,
-  FaTruckFast,
-  FaIndustry,
-  FaBriefcase,
-  FaStar,
-  FaPlus,
-  FaArrowRight,
-  FaCircleCheck,
-} from 'react-icons/fa6';
-
+import { ArrowRight, Boxes, ChartNoAxesCombined, Package, Plus, ReceiptText, Store, Truck, UsersRound } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { FaBox, FaCircleCheck, FaClockRotateLeft } from 'react-icons/fa6';
 import { Hero } from '../components/Hero.jsx';
 import Logo from '../components/Logo.jsx';
 import bgImage from '../assets/hero-bg.png';
-
-const container = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      delayChildren: 0.2,
-      staggerChildren: 0.12,
-    },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 30, filter: 'blur(4px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { type: 'spring', stiffness: 70, damping: 20 },
-  },
-};
+import { landingSpring } from '../utils/landingMotion.js';
 
 const FEATURES = [
-  {
-    icon: FaBox,
-    title: 'Real-Time Inventory',
-    desc: 'Track every SKU across your warehouse with automatic stock updates, low-stock alerts, and full movement history. Never oversell or run out of stock again.',
-  },
-  {
-    icon: FaCartShopping,
-    title: 'Order Management',
-    desc: 'Create orders with atomic stock deduction, GST invoice generation, downloadable PDFs, and a complete status lifecycle from pending to delivered.',
-  },
-  {
-    icon: FaUsers,
-    title: 'Customer Insights',
-    desc: 'Build rich customer profiles with order history, total spend, activity tracking, and contact management. Know your best customers at a glance.',
-  },
-  {
-    icon: FaChartLine,
-    title: 'Analytics & KPIs',
-    desc: 'Revenue charts, top products, category breakdowns, and KPI cards with trend indicators. Make data-driven decisions with real-time business intelligence.',
-  },
-  {
-    icon: FaClockRotateLeft,
-    title: 'Audit Trail',
-    desc: 'Every stock movement is logged with before/after balances, timestamps, and user attribution. Full transparency for compliance and troubleshooting.',
-  },
-  {
-    icon: FaUserShield,
-    title: 'Role-Based Access',
-    desc: 'Admin and staff roles with granular permissions. Manage users, control access to sensitive features, and keep your team workflows secure.',
-  },
+  { icon: Package, title: 'Know your stock levels', description: 'Track SKUs, set reorder levels, and see what needs restocking.' },
+  { icon: ReceiptText, title: 'Turn orders into invoices', description: 'Deduct stock as you create orders and download itemized GST invoices.' },
+  { icon: ChartNoAxesCombined, title: 'See what sells', description: 'Follow sales, order status, and stock adjustments from one workspace.' },
 ];
 
 const SOLUTIONS = [
-  {
-    icon: FaStore,
-    title: 'Retail & E-Commerce',
-    desc: 'Multi-channel inventory sync, real-time stock visibility across stores, and streamlined order fulfillment for modern retail operations.',
-  },
-  {
-    icon: FaTruckFast,
-    title: 'Wholesale Distribution',
-    desc: 'Bulk order processing, supplier management, and volume-based pricing. Built for distributors who need speed without sacrificing accuracy.',
-  },
-  {
-    icon: FaIndustry,
-    title: 'Manufacturing',
-    desc: 'Raw material tracking, production workflow management, and finished goods inventory. Connect procurement to production seamlessly.',
-  },
-  {
-    icon: FaBriefcase,
-    title: 'Small & Medium Business',
-    desc: 'Professional inventory management without enterprise pricing or complexity. Set up in minutes, train your team in hours, and grow with confidence.',
-  },
+  { icon: Store, title: 'Retail and e-commerce', description: 'Keep your product catalog and stock counts up to date as orders come in.' },
+  { icon: Truck, title: 'Wholesale distribution', description: 'Track orders from placement to delivery and share GST invoices with customers.' },
+  { icon: UsersRound, title: 'Small operations teams', description: 'Give staff access to daily work while admins manage accounts and stock adjustments.' },
+];
+
+const SAMPLE_STOCK = [
+  { sku: 'SF-4192', name: 'Packing tape', units: 128, low: false },
+  { sku: 'SF-4208', name: 'Shipping carton', units: 12, low: true },
+  { sku: 'SF-4216', name: 'Thermal labels', units: 64, low: false },
 ];
 
 const FAQS = [
@@ -122,108 +48,55 @@ const FAQS = [
   },
   {
     q: 'Is my data secure?',
-    a: 'Yes. StockFlow uses JWT-based authentication, role-based access control, and MongoDB with encrypted connections. All stock movements are logged for full auditability.',
+    a: 'StockFlow requires sign-in and uses admin and staff permissions to control access. Stock changes are recorded in the inventory log.',
   },
 ];
 
-function SectionHeading({ badge, title, subtitle }) {
+function InventoryExample() {
   return (
-    <motion.div variants={item} className="text-center">
-      {badge && (
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium tracking-wider text-zinc-200">
-          <FaStar className="h-3 w-3 fill-amber-400" />
-          {badge}
+    <figure className="inventory-example">
+      <figcaption className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-7">
+        <span className="flex items-center gap-2.5 text-sm text-white">
+          <Boxes size={18} className="text-brand-300" /> Stock levels
         </span>
-      )}
-      <h2 className="mt-6 text-3xl font-normal tracking-tight text-white sm:text-4xl lg:text-5xl">
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed font-light text-zinc-400 sm:text-lg">
-          {subtitle}
-        </p>
-      )}
-    </motion.div>
-  );
-}
-
-function FeatureCard({ icon: Icon, title, desc }) {
-  return (
-    <motion.div
-      variants={item}
-      className="group relative rounded-2xl p-[1px] transition-shadow duration-500 ease-out hover:shadow-xl hover:shadow-[#4514C1]/20"
-    >
-      <div className="absolute inset-0 rounded-2xl bg-white/5 transition-opacity duration-500 ease-out group-hover:opacity-0" />
-      <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#4514C1] via-[#E8522D] to-[#F59E45] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100" />
-      
-      <div className="relative z-10 h-full overflow-hidden rounded-[15px] bg-zinc-900/30 p-6 transition-colors duration-500 ease-out group-hover:bg-zinc-900/60 sm:p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#4514C1]/5 via-transparent to-[#E8522D]/5 opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100" />
-        <span className="relative flex size-12 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#4514C1]/20 via-[#E8522D]/20 to-[#F59E45]/20 text-white backdrop-blur-sm transition-transform duration-500 ease-out group-hover:scale-110">
-          <Icon className="h-5 w-5 fill-current" />
-        </span>
-        <h3 className="relative mt-5 text-lg font-medium text-white">{title}</h3>
-        <p className="relative mt-2 text-sm leading-relaxed font-light text-zinc-400">{desc}</p>
+        <span className="text-xs text-slate-400">Example inventory</span>
+      </figcaption>
+      <div className="px-5 py-5 sm:px-7 sm:py-7">
+        <div className="flex items-baseline gap-3">
+          <span className="text-4xl font-light tracking-tight text-white sm:text-5xl">{SAMPLE_STOCK.reduce((total, item) => total + item.units, 0)}</span>
+          <span className="text-sm text-slate-300">units on hand</span>
+        </div>
+        <table className="mt-6 w-full text-left text-sm">
+          <thead className="border-b border-white/10 text-xs text-slate-400">
+            <tr><th scope="col" className="pb-2 font-normal">Product</th><th scope="col" className="pb-2 text-right font-normal">Stock</th></tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            {SAMPLE_STOCK.map(({ sku, name, units, low }) => (
+              <tr key={sku}>
+                <td className="py-3 text-white">{name}<span className="block text-xs text-slate-400">{sku}</span></td>
+                <td className="py-3 text-right">
+                  <span className={low ? 'badge-amber' : 'text-slate-200'}>{units}{low && ' / Low stock'}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </motion.div>
-  );
-}
-
-function SolutionCard({ icon: Icon, title, desc }) {
-  return (
-    <motion.div
-      variants={item}
-      className="group relative rounded-2xl p-[1px] transition-shadow duration-500 ease-out hover:shadow-xl hover:shadow-[#E8522D]/20"
-    >
-      <div className="absolute inset-0 rounded-2xl bg-white/5 transition-opacity duration-500 ease-out group-hover:opacity-0" />
-      <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#4514C1] via-[#E8522D] to-[#F59E45] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100" />
-      
-      <div className="relative z-10 h-full overflow-hidden rounded-[15px] bg-zinc-900/30 p-6 transition-colors duration-500 ease-out group-hover:bg-zinc-900/60 sm:p-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#E8522D]/5 via-transparent to-[#F59E45]/5 opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100" />
-        <span className="relative flex size-14 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#4514C1]/30 via-[#E8522D]/30 to-[#F59E45]/30 text-white backdrop-blur-sm transition-transform duration-500 ease-out group-hover:scale-110">
-          <Icon className="h-6 w-6 fill-current" />
-        </span>
-        <h3 className="relative mt-5 text-lg font-medium text-white">{title}</h3>
-        <p className="relative mt-2 text-sm leading-relaxed font-light text-zinc-400">{desc}</p>
-      </div>
-    </motion.div>
-  );
-}
-
-function FaqItem({ item, isOpen, onToggle }) {
-  return (
-    <motion.div
-      variants={item}
-      className="group relative rounded-2xl p-[1px] transition-shadow duration-500 ease-out hover:shadow-lg hover:shadow-[#F59E45]/10"
-    >
-      <div className="absolute inset-0 rounded-2xl bg-white/5 transition-opacity duration-500 ease-out group-hover:opacity-0" />
-      <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#4514C1] via-[#E8522D] to-[#F59E45] opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100" />
-
-      <div className="relative z-10 overflow-hidden rounded-[15px] bg-zinc-900/30 transition-colors duration-500 ease-out group-hover:bg-zinc-900/50">
-        <button
-          type="button"
-          onClick={onToggle}
-          className="flex w-full items-center justify-between px-6 py-5 text-left text-sm font-medium text-zinc-200 transition-colors hover:text-white"
-        >
-          <span>{item.q}</span>
-          <span className={`ml-4 shrink-0 transition-transform duration-500 ease-out ${isOpen ? 'rotate-45' : ''}`}>
-            <FaPlus className={`h-3.5 w-3.5 fill-current ${isOpen ? 'text-[#F59E45]' : 'text-zinc-500 group-hover:text-white'}`} />
-          </span>
-        </button>
-        {isOpen && (
-          <div className="border-t border-white/5 px-6 pb-5 pt-4">
-            <p className="text-sm leading-relaxed font-light text-zinc-400">{item.a}</p>
-          </div>
-        )}
-      </div>
-    </motion.div>
+    </figure>
   );
 }
 
 export default function Landing() {
-  const [openFaq, setOpenFaq] = useState(null);
+  const reduceMotion = useReducedMotion();
+  const reveal = {
+    initial: reduceMotion ? false : { opacity: 0, y: 18 },
+    whileInView: { opacity: 1, y: 0 },
+    transition: reduceMotion ? { duration: 0 } : landingSpring,
+    viewport: { once: true, margin: '0px 0px 40px 0px' },
+  };
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans text-white">
+    <div className="marketing-site min-h-screen font-sans text-white">
       <Hero
         logoText="StockFlow"
         navItems={[
@@ -265,150 +138,74 @@ export default function Landing() {
         ]}
       />
 
-      {/* Features */}
-      <section id="features" className="relative overflow-hidden px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(69,20,193,0.12),transparent)]" aria-hidden />
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="relative mx-auto max-w-6xl"
-        >
-          <SectionHeading
-            badge="EVERYTHING YOU NEED"
-            title="Your journey to smarter ops starts here"
-            subtitle="Products, customers, orders, inventory logs, and analytics — connected and consistent in one platform."
-          />
-          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <FeatureCard key={f.title} {...f} />
+      <section id="features" className="landing-features">
+        <div className="marketing-wrap grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-20">
+          <motion.div {...reveal}>
+            <h2 className="marketing-title">From stockroom<br className="hidden sm:block" /> to <span className="warm-text">sale.</span></h2>
+            <dl className="mt-7">
+              {FEATURES.map(({ icon: Icon, title, description }) => (
+                <div key={title} className="feature-line">
+                  <dt><Icon size={19} aria-hidden="true" /><span>{title}</span></dt>
+                  <dd>{description}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.div>
+          <motion.div {...reveal}><InventoryExample /></motion.div>
+        </div>
+      </section>
+
+      <section id="solutions" className="marketing-solutions">
+        <div className="marketing-wrap solutions-layout">
+          <motion.div {...reveal}>
+            <h2 className="marketing-title solutions-title">Built for the way you <span className="warm-text">move stock.</span></h2>
+          </motion.div>
+          <ul className="solutions-list">
+            {SOLUTIONS.map(({ icon: Icon, title, description }) => (
+              <motion.li key={title} {...reveal} className="solution-copy">
+                <span className="solution-icon"><Icon size={21} aria-hidden="true" /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </motion.li>
             ))}
-          </div>
-        </motion.div>
+          </ul>
+        </div>
       </section>
 
-      {/* Solutions */}
-      <section id="solutions" className="relative overflow-hidden px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_100%,rgba(232,82,45,0.08),transparent)]" aria-hidden />
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="relative mx-auto max-w-6xl"
-        >
-          <SectionHeading
-            badge="BUILT FOR EVERY BUSINESS"
-            title="One platform. Every moving part."
-            subtitle="From retail stores to manufacturing units — StockFlow adapts to your workflow, not the other way around."
-          />
-          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {SOLUTIONS.map((s, i) => (
-              <SolutionCard key={s.title} {...s} />
-            ))}
-          </div>
+      <section id="faq" className="marketing-wrap grid gap-8 lg:grid-cols-[.68fr_1fr] lg:gap-20">
+        <motion.div {...reveal}>
+          <h2 className="marketing-title">Questions?</h2>
+          <a className="mt-4 inline-flex items-center gap-2 text-sm text-brand-300 hover:text-white" href="mailto:support@stockflow.io">
+            Contact support <ArrowRight size={15} aria-hidden="true" />
+          </a>
         </motion.div>
+        <div className="faq-list">
+          {FAQS.map(({ q, a }) => (
+            <motion.details key={q} {...reveal}>
+              <summary>{q}<Plus size={17} aria-hidden="true" /></summary>
+              <p>{a}</p>
+            </motion.details>
+          ))}
+        </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="relative overflow-hidden px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(245,158,69,0.08),transparent)]" aria-hidden />
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="relative mx-auto max-w-3xl"
-        >
-          <SectionHeading
-            badge="QUESTIONS?"
-            title="Frequently asked questions"
-            subtitle="Everything you need to know about StockFlow. Still have questions? We are here to help."
-          />
-          <div className="mt-12 space-y-3">
-            {FAQS.map((faq, i) => (
-              <FaqItem
-                key={faq.q}
-                item={faq}
-                isOpen={openFaq === i}
-                onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-              />
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* CTA */}
-      <section className="relative overflow-hidden border-t border-white/5 px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_50%,rgba(69,20,193,0.15),transparent)]" aria-hidden />
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="relative mx-auto max-w-3xl text-center"
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium tracking-wider text-zinc-200">
-            <FaCircleCheck className="h-3 w-3 fill-amber-400" />
-            GET STARTED TODAY
-          </span>
-          <h2 className="mt-6 text-3xl font-normal tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Ready to <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 bg-clip-text text-transparent">take control</span> of your inventory?
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed font-light text-zinc-300">
-            Join thousands of businesses using StockFlow to streamline operations, reduce stockouts, and grow with confidence.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/register"
-              className="rounded-lg bg-gradient-to-r from-[#4514C1] via-[#E8522D] to-[#F59E45] px-8 py-3 text-sm font-medium text-white shadow-lg shadow-[#E8522D]/20 outline-2 -outline-offset-2 outline-white/20 transition-all duration-200 hover:shadow-[#E8522D]/40 hover:brightness-110"
-            >
-              Start Free <FaArrowRight className="ml-2 inline h-3.5 w-3.5 fill-current" />
-            </Link>
-            <a
-              href="#features"
-              className="flex items-center justify-center rounded-[12px] border border-white/10 bg-gradient-to-r from-[#4514C1] via-[#E8522D] to-[#F59E45] p-[1px]"
-            >
-              <div className="rounded-lg bg-black px-8 py-3 text-sm font-light text-white transition-all duration-200">
-                Explore features
-              </div>
-            </a>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Footer */}
-      <footer className="relative border-t border-white/5 px-6 pb-8 pt-16 sm:px-12 lg:px-20">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="lg:col-span-2">
-              <Logo variant="light" to="/" />
-              <p className="mt-4 max-w-sm text-sm leading-relaxed font-light text-zinc-500">
-                Modern inventory and order management for growing businesses. Track SKUs, manage orders, generate GST invoices, and make data-driven decisions — all in one place.
-              </p>
-            </div>
-            <div>
-              <p className="text-sm font-medium text-white">Product</p>
-              <ul className="mt-4 space-y-3">
-                <li><a href="#features" className="text-sm font-light text-zinc-500 transition-colors hover:text-white">Features</a></li>
-                <li><a href="#solutions" className="text-sm font-light text-zinc-500 transition-colors hover:text-white">Solutions</a></li>
-                <li><a href="#faq" className="text-sm font-light text-zinc-500 transition-colors hover:text-white">FAQ</a></li>
-                <li><Link to="/login" className="text-sm font-light text-zinc-500 transition-colors hover:text-white">Sign In</Link></li>
-              </ul>
-            </div>
-            <div>
-              <p className="text-sm font-medium text-white">Company</p>
-              <ul className="mt-4 space-y-3">
-                <li><Link to="/register" className="text-sm font-light text-zinc-500 transition-colors hover:text-white">Get Started</Link></li>
-                <li><Link to="/login" className="text-sm font-light text-zinc-500 transition-colors hover:text-white">Log In</Link></li>
-                <li><span className="text-sm font-light text-zinc-600">support@stockflow.io</span></li>
-              </ul>
-            </div>
-          </div>
-          <p className="mt-8 text-center text-xs text-zinc-600">
-            &copy; {new Date().getFullYear()} StockFlow. All rights reserved.
-          </p>
+      <footer className="marketing-footer">
+        <div className="marketing-wrap">
+          <motion.div {...reveal} className="flex flex-wrap items-center justify-between gap-6 pb-10">
+            <h2 className="marketing-title">Put your stock<br className="sm:hidden" /> <span className="warm-text">in order.</span></h2>
+            <Link to="/register" className="btn-primary">Start free <ArrowRight size={16} /></Link>
+          </motion.div>
+          <motion.div {...reveal} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-white/10 pt-7">
+            <Logo variant="light" />
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
+              <a href="#features" className="hover:text-white">Features</a>
+              <a href="#solutions" className="hover:text-white">Solutions</a>
+              <Link to="/login" className="hover:text-white">Sign in</Link>
+            </nav>
+            <p className="text-xs text-slate-400">&copy; {new Date().getFullYear()} StockFlow</p>
+          </motion.div>
         </div>
       </footer>
     </div>

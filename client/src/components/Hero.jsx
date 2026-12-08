@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   FaArrowTrendUp,
   FaShieldHalved,
@@ -12,6 +12,12 @@ import {
   FaArrowRight,
 } from 'react-icons/fa6';
 import Logo from './Logo';
+import { landingSpring } from '../utils/landingMotion.js';
+
+const landingEntrance = {
+  hidden: { opacity: 0, x: -30, filter: 'blur(5px)' },
+  visible: { opacity: 1, x: 0, filter: 'blur(0px)', transition: landingSpring },
+};
 
 const container = {
   hidden: { opacity: 0 },
@@ -21,16 +27,6 @@ const container = {
       delayChildren: 0.2,
       staggerChildren: 0.15,
     },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, x: -30, filter: 'blur(5px)' },
-  visible: {
-    opacity: 1,
-    x: 0,
-    filter: 'blur(0px)',
-    transition: { type: 'spring', stiffness: 70, damping: 20 },
   },
 };
 
@@ -80,6 +76,7 @@ export function Hero({
     { label: 'Blog', href: '#' },
   ],
 }) {
+  const reduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -96,7 +93,7 @@ export function Hero({
       )}
 
       <motion.header
-        initial={{ opacity: 0, y: -20 }}
+        initial={reduceMotion ? false : { opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: 'easeOut' }}
         className="relative z-30 w-full"
@@ -156,10 +153,10 @@ export function Hero({
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
             className="fixed inset-0 z-50 flex flex-col bg-slate-950/95 p-6 backdrop-blur-md md:hidden"
           >
           <div className="flex items-center justify-between">
@@ -222,14 +219,14 @@ export function Hero({
       <div className="relative z-10 flex flex-1 flex-col justify-between px-8 py-8 sm:px-12 md:px-16 lg:px-20">
         <motion.div
           variants={container}
-          initial="hidden"
+          initial={reduceMotion ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
           className="flex flex-1 flex-col justify-center"
         >
           <div className="max-w-3xl">
             {badgeText && (
-              <motion.div variants={item} className="mb-8">
+              <motion.div variants={landingEntrance} className="mb-8">
                 <span className="inline-flex items-center gap-2 rounded-full border border-amber-800/50 bg-amber-950/40 px-4 py-1.5 text-xs font-medium tracking-wider text-amber-400">
                   <FaStar className="h-3 w-3 fill-amber-400" />
                   {badgeText}
@@ -237,7 +234,7 @@ export function Hero({
               </motion.div>
             )}
 
-            <motion.h1 variants={item} className="mb-6 text-4xl leading-tight font-normal tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
+            <motion.h1 variants={landingEntrance} className="mb-6 text-4xl leading-tight font-normal tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
               {titleLine1 && <span className="block">{titleLine1}</span>}
               {(titleLine2Start || titleLine2Accent) && (
                 <span className="block">
@@ -252,12 +249,12 @@ export function Hero({
             </motion.h1>
 
             {description && (
-              <motion.p variants={item} className="sm:text-md mb-8 max-w-lg text-base leading-relaxed font-light text-zinc-200">
+              <motion.p variants={landingEntrance} className="sm:text-md mb-8 max-w-lg text-base leading-relaxed font-light text-zinc-200">
                 {description}
               </motion.p>
             )}
 
-            <motion.div variants={item} className="flex flex-wrap items-center gap-4">
+            <motion.div variants={landingEntrance} className="flex flex-wrap items-center gap-4">
               {primaryCtaText && (
                 <a
                   href={primaryCtaHref}
@@ -283,7 +280,7 @@ export function Hero({
 
         <motion.div
           variants={container}
-          initial="hidden"
+          initial={reduceMotion ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.4 }}
           className="mt-8 mb-4 sm:mt-12 md:mt-16"
@@ -292,7 +289,7 @@ export function Hero({
             {stats.length > 0 && (
               <div className="flex flex-wrap items-center gap-8 sm:gap-12">
                 {stats.map((stat) => (
-                  <motion.div variants={item} key={stat.label} className="flex items-center gap-2.5">
+                  <motion.div variants={landingEntrance} key={stat.label} className="flex items-center gap-2.5">
                     {stat.icon && (
                       <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-zinc-200 backdrop-blur-sm">
                         {stat.icon}
@@ -315,7 +312,7 @@ export function Hero({
               <div className="flex items-center gap-8">
                 {socialLinks.map((link) => (
                   <motion.a
-                    variants={item}
+                    variants={landingEntrance}
                     key={link.label}
                     href={link.href}
                     className="text-sm font-normal text-zinc-300 transition-colors duration-200 hover:text-white"

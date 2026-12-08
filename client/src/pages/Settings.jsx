@@ -149,9 +149,9 @@ export default function Settings() {
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="card lg:col-span-1">
+        <div className="card self-start lg:col-span-1">
           <div className="card-body flex flex-col items-center text-center">
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-brand-600 text-2xl font-semibold text-white">
+            <span className="grid h-20 w-20 place-items-center rounded-2xl border border-brand-400/25 bg-brand-500/15 text-2xl font-medium text-brand-200">
               {initials}
             </span>
             <h2 className="mt-3 text-lg font-semibold text-white">{user.name}</h2>

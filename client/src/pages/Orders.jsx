@@ -145,12 +145,12 @@ export default function Orders() {
         }
       />
 
-      <div className="card mb-4">
-        <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="card filter-bar mb-4">
+        <div className="filter-fields grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12">
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search invoice, customer name, phone, email..."
+            placeholder="Search orders"
             className="lg:col-span-4"
           />
 
@@ -281,17 +281,17 @@ export default function Orders() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-950/40 dark:text-slate-400">
+              <table className="table-base compact-list">
+                <thead>
                   <tr>
                     <th className="px-5 py-3 text-left">Invoice</th>
-                    <th className="px-5 py-3 text-left">Customer</th>
-                    <th className="px-5 py-3 text-left">Date</th>
-                    <th className="px-5 py-3 text-right">Items</th>
-                    <th className="px-5 py-3 text-right">Total</th>
-                    <th className="px-5 py-3 text-left">Status</th>
-                    <th className="px-5 py-3 text-left">Payment</th>
-                    <th className="px-5 py-3 text-right" />
+                    <th className="px-5 py-3 text-left hidden sm:table-cell">Customer</th>
+                    <th className="px-5 py-3 text-left hidden sm:table-cell">Date</th>
+                    <th className="px-5 py-3 text-right hidden sm:table-cell">Items</th>
+                    <th className="hidden px-5 py-3 text-right sm:table-cell">Total</th>
+                    <th className="px-5 py-3 text-left hidden sm:table-cell">Status</th>
+                    <th className="px-5 py-3 text-left hidden sm:table-cell">Payment</th>
+                    <th className="px-5 py-3 text-right"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 text-sm dark:divide-slate-800">
@@ -306,8 +306,17 @@ export default function Orders() {
                         >
                           {o.invoiceNumber}
                         </Link>
+                        <div className="mt-1 space-y-1 sm:hidden">
+                          <p className="text-xs text-slate-300">{o.customerSnapshot?.name || o.customer?.name}</p>
+                          <p className="font-medium tabular-nums text-white">{formatCurrency(o.totalAmount)}</p>
+                          <p className="text-xs text-slate-400">{formatDate(o.createdAt)} / {o.items?.length ?? 0} items</p>
+                          <div className="flex flex-wrap gap-1">
+                            <OrderStatusPill status={o.orderStatus} />
+                            <PaymentStatusPill status={o.paymentStatus} />
+                          </div>
+                        </div>
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="hidden sm:table-cell">
                         <p className="truncate font-medium text-slate-900 dark:text-slate-100">
                           {o.customerSnapshot?.name || o.customer?.name || '—'}
                         </p>
@@ -315,22 +324,22 @@ export default function Orders() {
                           {o.customerSnapshot?.phone || o.customer?.phone || ''}
                         </p>
                       </td>
-                      <td className="px-5 py-3 text-slate-600 dark:text-slate-400">
+                      <td className="hidden text-slate-400 sm:table-cell">
                         {formatDate(o.createdAt)}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="hidden text-right tabular-nums sm:table-cell">
                         {o.items?.length ?? 0}
                       </td>
-                      <td className="px-5 py-3 text-right font-medium tabular-nums text-slate-800 dark:text-slate-200">
+                      <td className="hidden px-5 py-3 text-right font-medium tabular-nums text-slate-800 dark:text-slate-200 sm:table-cell">
                         {formatCurrency(o.totalAmount)}
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="hidden sm:table-cell">
                         <OrderStatusPill status={o.orderStatus} />
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="hidden sm:table-cell">
                         <PaymentStatusPill status={o.paymentStatus} />
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td className="w-20 px-5 py-3 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"

@@ -102,7 +102,7 @@ export default function CustomerPicker({ value, onChange, disabled = false }) {
             setOpen(true);
             setTimeout(() => inputRef.current?.focus(), 0);
           }}
-          className="flex w-full items-center gap-2 rounded-xl border border-dashed border-white/15 bg-surface-elevated/50 px-4 py-3 text-left text-sm text-slate-400 transition hover:border-brand-500/40 hover:text-slate-300"
+          className="flex w-full items-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.035] px-4 py-3 text-left text-sm text-slate-400 transition hover:border-brand-500/40 hover:text-slate-300"
         >
           <UserPlus className="h-4 w-4 shrink-0 text-brand-400" />
           Select a customer for this order
